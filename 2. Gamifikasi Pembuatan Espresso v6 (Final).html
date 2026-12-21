@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulasi Pembuatan Espresso Point Coffee</title>
+<meta name="claude:search" content="Game simulasi barista interaktif dengan 8 misi SOP pembuatan espresso Point Coffee. Pemain menggiling kopi di grinder, menimbang, membersihkan portafilter, lalu menarik shot di mesin espresso dengan pressure gauge dan timer. Tampilan bertema vintage cokelat dan hijau dengan poin, streak, dan badge.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe3cb;--paper:#fbf4e4;--ink:#35200f;--mut:#7a6048;--g:#1f5a3d;--mint:#cfe8d2;--amb:#d98a2b;--red:#b3392d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17110c;--paper:#261b13;--ink:#f1e5cd;--mut:#b9a283;--mint:#1c3b2b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17110c;--paper:#261b13;--ink:#f1e5cd;--mut:#b9a283;--mint:#1c3b2b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body::before{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,var(--g) 0 26px,var(--paper) 26px 52px)}
+h1,h2,.serif{font-family:'Fraunces',Georgia,serif;font-weight:900;line-height:1.1}
+.wrap{max-width:760px;margin:auto;padding:14px 14px 40px;display:grid;gap:14px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px}
+.hud{background:var(--g);color:#fbf4e4;display:grid;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:5px;padding:4px 11px;border-radius:99px;border:2px solid #fbf4e4;font-weight:700;font-size:13px;background:transparent;color:inherit;cursor:pointer}
+.bar{height:12px;border-radius:9px;border:2px solid #fbf4e4;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--amb);transition:width .5s}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;font-weight:700}
+.bdg span{padding:5px 7px;border:2px dashed #fbf4e48c;border-radius:10px;opacity:.55;text-align:center}
+.bdg span.on{opacity:1;border:2px solid #fbf4e4;background:var(--amb);color:#2a1606;animation:pop .5s}
+.btn{font:700 14px 'DM Sans',sans-serif;padding:11px 18px;border-radius:99px;border:2px solid var(--ink);background:var(--amb);color:#2a1606;cursor:pointer;box-shadow:2px 2px 0 var(--ink);touch-action:manipulation}
+.btn:active{transform:translate(2px,2px);box-shadow:none}.btn.g{background:var(--g);color:#fff}.btn.o{background:var(--paper);color:var(--ink)}.btn.sm{padding:6px 12px;font-size:13px}.btn.big{padding:14px 10px;flex:1}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.on{background:var(--g);color:#fff}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.hidden,[hidden]{display:none!important}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:2px solid var(--ink);margin:0 4px 4px 0;background:var(--mint)}
+.scene svg{width:100%;display:block;border-radius:10px;border:2px solid var(--ink)}
+.scene .hl{filter:drop-shadow(0 0 7px #ffd36b)}
+#scn.run #burr{animation:spin .45s linear infinite}#scn #ground{display:none}#scn.run #ground,#scn.drop #ground{display:block;animation:fall .35s linear infinite}
+#burr{transform-box:fill-box;transform-origin:center}
+.ro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ro div{background:#143a28;color:#8dffb5;border-radius:10px;padding:6px 10px;font:700 16px/1.2 ui-monospace,Menlo,monospace;border:2px solid var(--ink)}.ro small{display:block;font:600 10px 'DM Sans';color:#a9d9b9}
+.story{color:var(--mut)}.prompt{font-weight:700;margin:6px 0 10px}
+.pool,.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tok,.slot,.opt{font:600 14px 'DM Sans';text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;min-height:48px}
+.tok{background:#1f5a3d;color:#fff;cursor:grab}.tok:disabled{opacity:.3}.slot{border-style:dashed;color:var(--mut)}.slot.f{border-style:solid;color:#2a1606;background:#f2b84b;font-weight:700;cursor:pointer}
+.row2{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.dd{display:grid;gap:6px;padding:10px 0;border-bottom:1px dashed var(--mut)}.dd div{display:flex;gap:8px}
+fieldset{border:2px solid var(--ink);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;gap:6px}legend{font-weight:700;padding:0 6px}.opt.on{background:var(--g);color:#fff}
+.pf{width:100%;max-width:420px;display:block;margin:auto}.pf [data-k]{cursor:pointer;stroke:var(--ink);stroke-width:2}.pf .t{stroke-dasharray:4 3}.pf .ok{fill:#6fcf97!important;stroke-dasharray:0}.pf .shake{animation:shake .3s}
+.ph{display:flex;gap:6px;margin-bottom:8px}.ph span{flex:1;text-align:center;font-weight:700;font-size:12px;padding:5px;border:2px solid var(--ink);border-radius:9px;opacity:.45}.ph span.on{opacity:1;background:var(--amb)}
+.track{position:relative;height:16px;border:2px solid var(--ink);border-radius:9px;background:var(--bg);margin:3px 0 9px}.zone{position:absolute;top:0;bottom:0;background:#6fcf97;opacity:.8}.track b{position:absolute;top:-4px;width:6px;height:20px;background:var(--red);border-radius:3px;left:0}
+.tr label{font-size:12px;font-weight:700}
+.fb{border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-top:12px;background:#1f7a4a;color:#fff;animation:pop .35s}.fb b{font-size:16px}.fb.bad{background:#b3392d}.fb.hint{background:#f2b84b;color:#2a1606}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input{font:inherit;padding:11px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);width:100%}input.bad{border-color:var(--red)}
+.rev{padding:8px 0;border-bottom:1px dashed var(--mut);font-size:13px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fall{to{stroke-dashoffset:-14}}@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.right{background:#1f7a4a!important;color:#fff!important;border-color:var(--ink)!important}.wrong{background:#b3392d!important;color:#fff!important;border-color:var(--ink)!important}
+.right p,.right legend,.wrong p,.wrong legend{color:#fff}.right .on{background:#fff;color:#1f7a4a}.wrong .on{background:#fff;color:#b3392d}
+.act{cursor:pointer}.nx{animation:glow .7s ease-in-out infinite alternate}#fw{animation:fall .3s linear infinite}
+.stp{padding:0;display:grid;gap:6px}.stp li{list-style:none;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;font-weight:600}.stp .dn{background:#1f7a4a;color:#fff}.stp .cu{background:#f2b84b;color:#2a1606;font-weight:700}
+@keyframes glow{to{filter:drop-shadow(0 0 9px #ffd36b)}}
+.bob{animation:bob .6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-7px)}}
+.pf .sel{fill:#f2b84b!important}.pf .ok{fill:#2fae6a!important}.pf .bad{fill:#d9473a!important}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.chips .opt{min-height:44px}
+@media(max-width:460px){.chips{grid-template-columns:1fr}}
+#gp{display:none}#scn.drop #gp{display:block}.gpt{animation:gfall .5s linear infinite}@keyframes gfall{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),24px);opacity:.15}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:460px){.pool,.slots{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<section class="card hud" id="hud" hidden>
+ <div class="top"><b class="serif" style="font-size:17px">Simulasi Espresso Point Coffee</b>
+ <div class="top"><span class="chip">⭐ <span id="hp">0</span></span><span class="chip">🔥 <span id="hs">0</span></span><button class="chip" id="snd" aria-label="Suara">🎵 Lo-fi ON</button></div></div>
+ <div><div class="top" style="font-size:12px;font-weight:700"><span id="hl">Misi 1 / 8</span><span id="hpc">0%</span></div><div class="bar"><i id="hf"></i></div></div>
+ <div class="bdg"><span id="b0">☕ Barista Pemula</span><span id="b1">🌿 Barista Terampil</span><span id="b2">🏆 Barista Ahli</span></div>
+</section>
+
+<section class="card" id="gate">
+ <p class="pill">Seorang Barista</p>
+ <h1 style="font-size:36px;margin:4px 0 8px">Simulasi Pembuatan<br>Espresso Point Coffee</h1>
+ <p class="story" style="margin-bottom:14px">Kerjakan 8 misi sesuai SOP pembuatan espresso Point Coffee, dari grinder sampai mesin espresso.</p>
+ <div style="display:grid;gap:10px"><input id="nm" placeholder="Nama barista (huruf saja)" autocomplete="off"><input id="nk" placeholder="NIK (angka, minimal 10 digit)" inputmode="numeric" autocomplete="off"><p id="ga" class="fb bad hidden"></p>
+ <button class="btn big" id="go">Mulai Simulasi ☕</button></div>
+</section>
+
+<section id="game" class="hidden" style="display:grid;gap:14px">
+ <div class="card scene">
+  <div><span class="pill" id="stg"></span><span class="pill" id="lv"></span><span class="pill" id="at"></span></div>
+  <svg id="scn" viewBox="0 0 460 240" role="img" aria-label="Grinder dan mesin espresso">
+<defs><linearGradient id="mch" x1="0" x2="1"><stop offset="0" stop-color="#8d8d8d"/><stop offset=".3" stop-color="#f6f6f6"/><stop offset=".65" stop-color="#bdbdbd"/><stop offset="1" stop-color="#777"/></linearGradient>
+<linearGradient id="mgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8456"/><stop offset="1" stop-color="#174a32"/></linearGradient>
+<linearGradient id="mwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87444"/><stop offset="1" stop-color="#4f2f18"/></linearGradient></defs>
+<rect width="460" height="240" fill="#ead9b4"/><rect y="150" width="460" height="64" fill="#2f6b4a"/><path d="M0 166h460M0 182h460M0 198h460" stroke="#255a3d" stroke-width="2"/><rect y="214" width="460" height="26" fill="url(#mwd)"/><rect y="214" width="460" height="4" fill="#35200f"/>
+<g id="grinder">
+ <path d="M26 26h88l-18 54H44z" fill="#f5e9cf" fill-opacity=".85" stroke="#35200f" stroke-width="2.5"/><g fill="#5a3720"><ellipse cx="54" cy="48" rx="7" ry="4" transform="rotate(30 54 48)"/><ellipse cx="80" cy="42" rx="7" ry="4" transform="rotate(-20 80 42)"/><ellipse cx="68" cy="62" rx="7" ry="4"/><ellipse cx="92" cy="58" rx="6" ry="4" transform="rotate(40 92 58)"/></g>
+ <rect x="22" y="20" width="96" height="8" rx="3" fill="url(#mch)" stroke="#35200f" stroke-width="2"/>
+ <rect x="38" y="78" width="64" height="84" rx="10" fill="url(#mgr)" stroke="#35200f" stroke-width="2.5"/>
+ <circle cx="70" cy="100" r="15" fill="#1d120a" stroke="#d9d9d9" stroke-width="3"/><g id="burr" stroke="#d98a2b" stroke-width="3" stroke-linecap="round"><path d="M70 88v24M58 100h24M62 92l16 16M78 92L62 108"/></g>
+ <g id="aG2" data-a="g2" class="act" style="display:none"><rect x="46" y="120" width="48" height="16" rx="6" fill="#d98a2b" stroke="#35200f" stroke-width="2"/><text x="70" y="131.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2a1606">AUTO 18g</text><rect x="42" y="117" width="56" height="21" fill="transparent"/></g><g id="aG1" data-a="g1" class="act" style="display:none"><rect x="46" y="140" width="48" height="16" rx="6" fill="#fbf4e4" stroke="#35200f" stroke-width="2"/><text x="70" y="151.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2a1606">1 DETIK</text><rect x="42" y="138" width="56" height="19" fill="transparent"/></g>
+ <rect x="62" y="158" width="16" height="14" rx="3" fill="#1d120a" stroke="#35200f" stroke-width="2"/><path id="ground" d="M70 172v20" stroke="#7a4a28" stroke-width="4" stroke-dasharray="3 4"/><g id="gp"><circle class="gpt" cx="69" cy="172" r="2" fill="#5a3720" style="--dx:4px;animation-delay:-0.00s"/><circle class="gpt" cx="72" cy="172" r="2" fill="#3b1d0e" style="--dx:-6px;animation-delay:-0.04s"/><circle class="gpt" cx="67" cy="172" r="1.6" fill="#4a2a14" style="--dx:1px;animation-delay:-0.08s"/><circle class="gpt" cx="70" cy="172" r="1.6" fill="#3b1d0e" style="--dx:1px;animation-delay:-0.12s"/><circle class="gpt" cx="74" cy="172" r="2" fill="#7a4a28" style="--dx:5px;animation-delay:-0.16s"/><circle class="gpt" cx="68" cy="172" r="1.6" fill="#7a4a28" style="--dx:-4px;animation-delay:-0.20s"/><circle class="gpt" cx="66" cy="172" r="2.4" fill="#7a4a28" style="--dx:5px;animation-delay:-0.24s"/><circle class="gpt" cx="70" cy="172" r="1.6" fill="#3b1d0e" style="--dx:-3px;animation-delay:-0.28s"/><circle class="gpt" cx="70" cy="172" r="2.4" fill="#7a4a28" style="--dx:-6px;animation-delay:-0.32s"/><circle class="gpt" cx="71" cy="172" r="2.4" fill="#4a2a14" style="--dx:1px;animation-delay:-0.36s"/><circle class="gpt" cx="69" cy="172" r="1.6" fill="#3b1d0e" style="--dx:0px;animation-delay:-0.40s"/><circle class="gpt" cx="70" cy="172" r="1.6" fill="#7a4a28" style="--dx:-7px;animation-delay:-0.44s"/><circle class="gpt" cx="70" cy="172" r="2.4" fill="#7a4a28" style="--dx:6px;animation-delay:-0.48s"/><circle class="gpt" cx="74" cy="172" r="1.6" fill="#4a2a14" style="--dx:-1px;animation-delay:-0.52s"/></g>
+ <path d="M50 192h40l-4 14H54z" fill="url(#mch)" stroke="#35200f" stroke-width="2"/><ellipse id="pile" cx="70" cy="200" rx="6" ry="0" fill="#5a3720"/><rect x="32" y="206" width="76" height="8" rx="3" fill="#1d120a"/><text id="gsc" x="70" y="212.5" text-anchor="middle" font-size="7" font-family="monospace" fill="#8dffb5">0.0 g</text></g>
+<g id="machine">
+ <rect x="148" y="30" width="184" height="12" rx="5" fill="url(#mch)" stroke="#35200f" stroke-width="2"/>
+ <g fill="#fbf4e4" stroke="#35200f" stroke-width="1.8"><path d="M170 30v-12h12v12z"/><path d="M196 30v-12h12v12z"/><path d="M222 30v-12h12v12z"/></g>
+ <rect x="140" y="40" width="200" height="174" rx="14" fill="url(#mgr)" stroke="#35200f" stroke-width="2.5"/><rect x="156" y="42" width="168" height="4" rx="2" fill="#fff" opacity=".25"/>
+ <rect x="142" y="54" width="9" height="146" rx="4" fill="url(#mch)" stroke="#35200f" stroke-width="1.5"/><rect x="329" y="54" width="9" height="146" rx="4" fill="url(#mch)" stroke="#35200f" stroke-width="1.5"/>
+ <rect x="168" y="48" width="144" height="20" rx="8" fill="#fbf4e4" stroke="#35200f" stroke-width="2"/><text x="240" y="62" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="11" fill="#1f5a3d">POINT COFFEE</text>
+ <rect x="208" y="76" width="64" height="22" rx="5" fill="#143a28" stroke="#35200f" stroke-width="2"/><text id="mlcd" x="240" y="92" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#8dffb5">0.0 s</text>
+ <g id="aFlush" data-a="flush" class="act"><circle cx="188" cy="88" r="13" fill="#7fc8f8" stroke="#35200f" stroke-width="2"/><text x="188" y="93" text-anchor="middle" font-size="13">💧</text><text x="188" y="112" text-anchor="middle" font-size="7" font-weight="700" fill="#fbf4e4">FLUSH</text><circle cx="188" cy="90" r="19" fill="transparent"/></g>
+ <g id="aExt" data-a="ext" class="act"><circle cx="292" cy="88" r="13" fill="#d98a2b" stroke="#35200f" stroke-width="2"/><text id="aExtT" x="292" y="93" text-anchor="middle" font-size="13" fill="#2a1606">▶</text><text x="292" y="112" text-anchor="middle" font-size="7" font-weight="700" fill="#fbf4e4">EKSTRAKSI</text><circle cx="292" cy="90" r="19" fill="transparent"/></g>
+ <rect x="166" y="114" width="148" height="100" fill="#2a1a0e"/><rect x="228" y="104" width="24" height="12" fill="url(#mch)" stroke="#35200f" stroke-width="1.5"/>
+ <rect x="212" y="114" width="56" height="20" rx="6" fill="url(#mch)" stroke="#35200f" stroke-width="2.5"/><ellipse cx="240" cy="134" rx="24" ry="4" fill="#120a05" stroke="#35200f" stroke-width="1.5"/></g>
+<g id="scale"><rect x="188" y="202" width="104" height="12" rx="3" fill="#1d120a" stroke="#35200f" stroke-width="2"/><text id="sct" x="222" y="211.5" text-anchor="middle" font-size="8" font-family="monospace" fill="#8dffb5">0.0 g</text></g>
+<g id="pf" data-a="pf" class="act" transform="translate(240 134)">
+ <path d="M44 -2C70 -3 96 1 104 6C108 10 102 16 94 16C72 16 56 12 44 10Z" fill="url(#mwd)" stroke="#35200f" stroke-width="2.2"/><path d="M52 2C74 1 92 4 98 8" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <rect x="26" y="0" width="22" height="12" rx="4" fill="url(#mch)" stroke="#35200f" stroke-width="2"/><rect x="-38" y="2" width="9" height="8" rx="3" fill="url(#mch)" stroke="#35200f" stroke-width="2"/>
+ <path d="M-30 0H30V14Q30 18 26 20L22 28H-22L-26 20Q-30 18 -30 14Z" fill="url(#mch)" stroke="#35200f" stroke-width="2.2"/><rect x="-30" y="0" width="60" height="5" rx="2" fill="#dedede" stroke="#35200f" stroke-width="1.5"/>
+ <path d="M-20 28h12l-2.5 12h-7z" fill="url(#mch)" stroke="#35200f" stroke-width="1.8"/><path d="M8 28h12l-2.5 12h-7z" fill="url(#mch)" stroke="#35200f" stroke-width="1.8"/><rect x="-42" y="-8" width="154" height="52" fill="transparent"/></g>
+<line id="fw" x1="240" y1="136" x2="240" y2="200" stroke="#7fc8f8" stroke-width="5" stroke-dasharray="5 4" style="display:none"/>
+<g id="str" style="display:none" stroke="#8a4a1b" stroke-width="3" stroke-linecap="round"><line id="s1" x1="226" y1="174" x2="226" y2="198"/><line id="s2" x1="254" y1="174" x2="254" y2="198"/></g>
+<g id="cups" style="pointer-events:none"><g id="fl"><rect id="f1" x="217" y="202" width="18" height="0" fill="#3b1d0e"/><rect id="f2" x="245" y="202" width="18" height="0" fill="#3b1d0e"/></g><path d="M214 180h24l-3 22h-18z" fill="#fbf4e4" fill-opacity=".3" stroke="#fbf4e4" stroke-width="2"/><path d="M242 180h24l-3 22h-18z" fill="#fbf4e4" fill-opacity=".3" stroke="#fbf4e4" stroke-width="2"/></g>
+<g id="aCups" data-a="cups" class="act" style="display:none"><rect x="196" y="180" width="88" height="22" rx="4" fill="none" stroke="#ffd36b" stroke-width="2" stroke-dasharray="5 4"/><rect x="188" y="170" width="104" height="32" fill="transparent"/></g>
+<g id="aTare" data-a="tare" class="act" style="display:none"><rect x="262" y="204" width="26" height="8" rx="3" fill="#d98a2b"/><text x="275" y="210.5" text-anchor="middle" font-size="6" font-weight="700" fill="#2a1606">TARE</text><rect x="256" y="196" width="38" height="18" fill="transparent"/></g>
+<g id="arw" style="display:none" pointer-events="none"><g id="arwg"><g class="bob"><path d="M0 0L-10-13H-4V-30H4V-13H10Z" fill="#ffd36b" stroke="#35200f" stroke-width="2.2" stroke-linejoin="round"/></g></g><rect id="arwr" height="18" rx="9" fill="#35200f" stroke="#ffd36b" stroke-width="1.5"/><text id="arwt" text-anchor="middle" font-size="9" font-weight="700" fill="#fff"></text></g>
+</svg>
+  <div class="ro"><div><small>BERAT SCALE</small><span id="rw">0.0 g</span></div><div><small>WAKTU</small><span id="rt">0.0 s</span></div><div><small>STATUS</small><span id="rp">SIAP</span></div></div>
+ </div>
+ <div class="card">
+  <p class="story" id="sty"></p><p class="prompt" id="pr"></p>
+  <div id="arena"></div>
+  <p class="fb hint hidden" id="hint"></p>
+  <div class="fb hidden" id="fb"><b id="fh"></b><p id="fp"></p></div>
+  <div class="acts"><button class="btn o" id="bh">💡 Hint (−10)</button><button class="btn g" id="bv">Verifikasi</button><button class="btn hidden" id="br">Ulangi langkah ini</button><button class="btn g hidden" id="bn">Lanjut</button></div>
+ </div>
+</section>
+
+<section class="card hidden" id="deb">
+ <p class="pill">Simulasi selesai 🎉</p><h2 style="font-size:30px;margin:6px 0">Rekap kelulusan praktik</h2>
+ <p><b id="on"></b> · NIK <span id="ok"></span></p><p style="margin:6px 0"><b id="op"></b> poin · Lulus <b id="ol"></b></p><p class="story" id="ore"></p>
+ <div id="orv" style="margin:10px 0"></div><button class="btn g" id="rs">Main lagi</button>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let AC;const C=[[57,60,64,67],[50,53,57,60],[55,59,62,65],[48,52,55,59]],mf=n=>440*2**((n-69)/12);
+const snd={on:true,b:{step:0,h:null,out:null},
+ctx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC}catch(e){return null}},
+t(f,d=.12,ty='sine',v=.05,w=0){if(!this.on||!this.ctx())return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+w;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)},
+tap(){this.t(520,.07)},ok(){[523,659,784].forEach((f,i)=>this.t(f,.18,'triangle',.07,i*.09))},err(){this.t(180,.25,'sawtooth')},
+v(f,t,d,vol,ty,lp,at){const o=AC.createOscillator(),F=AC.createBiquadFilter(),g=AC.createGain();o.type=ty;o.frequency.value=f;F.type='lowpass';F.frequency.value=lp;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(F).connect(g).connect(this.b.out);o.start(t);o.stop(t+d+.05)},
+nz(t,d,vol,hp){const s=AC.createBufferSource(),F=AC.createBiquadFilter(),g=AC.createGain();s.buffer=this.b.nb;F.type='highpass';F.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(F).connect(g).connect(this.b.out);s.start(t);s.stop(t+d)},
+kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(this.b.out);o.start(t);o.stop(t+.3)},
+sched(){const b=this.b;while(b.nt<AC.currentTime+.5){const s=b.step%8,ch=C[Math.floor(b.step/8)%4],t=b.nt+(s%2?.035:0);
+ if(s==0){ch.forEach((n,i)=>this.v(mf(n),t+i*.03,3,.05,'triangle',1100,.5));this.v(mf(ch[0]-24),t,1.5,.16,'sine',400,.02)}
+ if(s==0||s==3)this.kick(t);if(s==2||s==6)this.nz(t,.13,.07,1800);this.nz(t,.04,.02,7000);
+ if(Math.random()<.35)this.v(mf(ch[Math.floor(Math.random()*4)]+(Math.random()<.3?24:12)),t,.9,.06,'sine',2200,.01);
+ b.nt+=.375;b.step++}},
+start(){if(!this.on||this.b.h||!this.ctx())return;const b=this.b;b.out=AC.createGain();b.out.gain.value=.45;b.out.connect(AC.destination);const n=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),x=n.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;b.nb=n;b.nt=AC.currentTime+.1;b.h=setInterval(()=>this.sched(),150)},
+stop(){clearInterval(this.b.h);this.b.h=null;if(this.b.out)this.b.out.disconnect()}};
+
+const M=[
+{id:1,stage:'Tahap 1 • Persiapan & Scaling',lv:'Mudah',t:'seq',w:0,hl:'g',pf:0,cups:0,
+ story:'Pesanan pertama masuk ke POS booth. Sebelum menggiling, pastikan tahapan awal berjalan berurutan sesuai SOP.',
+ prompt:'Susun urutan 4 langkah awal pembuatan espresso (Langkah 1–4):',
+ hint:'Bayangkan alur kerja dari alat yang siap dipakai hingga bahan yang siap diekstraksi. Mana yang harus disiapkan lebih dulu?',
+ pool:['Grinding Biji Kopi','Scaling (18 gr ±0,2 gr)','Wipe 1 (Kain Lap Optik)','Timbang Portafilter + Dosing Ring & TARE 0.0'],a:[2,3,0,1],
+ ex:'Urutan SOP Langkah 1–4: (1) Wipe 1 dengan kain lap optik, (2) timbang portafilter + dosing ring lalu TARE 0.0, (3) Grinding biji kopi, (4) Scaling 18 gr (±0,2 gr).'},
+{id:2,stage:'Tahap 1 • Dosing & Wadah BAP',lv:'Menengah',t:'dose',w:0,hl:'g',pf:0,cups:0,
+ story:'Grinder otomatis punya 2 tombol: AUTO 18g (dosis penuh) dan 1 DETIK (tambahan). Terkadang mesin mengeluarkan kuantitas kopi bubuk yang kurang sesuai, jadi dosis AUTO 18g bisa keluar kurang atau lebih. Perhatikan angka di timbangan grinder!',
+ prompt:'Takaran bubuk kopi adalah 18 g dengan toleransi 0,2 g (17,8–18,2 g). Gunakan tombol grinder dan Wadah BAP (per 0,1 g) seperlunya hingga takaran sesuai SOP.',
+ hint:'Perhatikan toleransi takaran SOP. Bandingkan angka di timbangan dengan batas bawah dan batas atasnya sebelum memutuskan tombol mana yang dipakai.',
+ ex:'Jika hasil grinding kurang dari 18 gr (±0,2 gr), ambil tambahan dari grinder. Jika berlebih, tampung kelebihannya di Wadah BAP (per 0,1 gr) hingga tepat 17,8–18,2 gr.'},
+{id:3,stage:'Tahap 2 • Levelling & Tamping',lv:'Mudah',t:'dos',w:18,hl:'',pf:0,cups:0,
+ story:'Gramasi sudah pas 18.0 g. Saatnya meratakan permukaan kopi (levelling) dan memadatkannya dengan tamper di atas tamping mat.',
+ prompt:'Tentukan status tiap prosedur: SESUAI SOP atau DILARANG.',
+ hint:'Pertimbangkan apakah suatu tindakan bisa merusak alat atau mengubah kepadatan bubuk kopi di dalam portafilter.',
+ items:[{t:'Meratakan bubuk kopi dengan memutar leveler',c:'b'},{t:'Mengetuk portafilter pada portaholder grinder agar bubuk kopi turun',c:'d'},{t:'Tamping di atas tamping mat dengan sudut lengan ±90° hingga bunyi “klik”',c:'b'},{t:'Mengetuk tamper ke bibir portafilter untuk menjatuhkan sisa bubuk kopi',c:'d'}],
+ ex:'Levelling wajib memakai leveler; tamping memakai tamper di atas tamping mat, tegak lurus ±90° hingga “klik”. Mengetuk portafilter ke portaholder grinder maupun mengetuk tamper ke portafilter dilarang keras.'},
+{id:4,stage:'Tahap 2 • Portafilter Cleaning (Langkah 7)',lv:'Menengah',t:'hot',w:18,hl:'',pf:0,cups:0,
+ story:'Tamping selesai. Sebelum dipasang ke grouphead, lakukan Langkah 7 (Cleaning) pada titik-titik kritis agar gasket awet dan ekstraksi tidak tersumbat. Pilih hanya titik yang tepat!',
+ prompt:'Pilih 3 dari 6 bagian portafilter yang wajib dibersihkan pada Langkah 7:',
+ hint:'Pikirkan bagian portafilter yang bersentuhan dengan grouphead atau dilewati espresso saat diseduh. Bagian lain tidak menjadi prioritas.',
+ ex:'Langkah 7 (Cleaning): bersihkan bibir atas dengan satu jari, telinga kanan & kiri, serta corong spout. Permukaan atas bubuk kopi, gagang portafilter, dan dinding luar basket bukan titik wajib.'},
+{id:5,stage:'Tahap 3 • Pemasangan & Persiapan Ekstraksi',lv:'Menengah',t:'seq',w:18,hl:'m',
+ story:'Portafilter sudah bersih. Sekarang pasang ke grouphead dan siapkan ekstraksi.',
+ prompt:'Susun urutan 4 langkah sebelum menekan tombol ekstraksi:',
+ hint:'Pikirkan apa yang harus bersih dan siap pada mesin sebelum portafilter dipasang, dan apa yang harus dinolkan sebelum ekstraksi dimulai.',
+ pool:['Letakkan Digital Scale & Shot Glass di Bawah Spout','Tekan Tombol TARE pada Scale hingga 0.0 g','Flushing Singkat Grouphead untuk Membilas Sisa Kopi','Pasang & Kunci Portafilter ke Grouphead dengan Tegak Lurus'],a:[2,3,0,1],
+ ex:'Sebelum ekstraksi: flushing singkat grouphead, pasang & kunci portafilter tegak lurus dan rapat, siapkan scale + shot glass di bawah spout, lalu TARE hingga 0.0 g.'},
+{id:6,stage:'Tahap 3 • Live 2 Tahap Extract',lv:'Menengah',t:'ext',w:0,hl:'m',pf:2,cups:0,
+ story:'Portafilter belum terpasang dan shot glass belum ada di timbangan. Kerjakan semua langkah langsung di mesin espresso: flush, pasang portafilter, letakkan gelas di timbangan digital, TARE, lalu ekstraksi.',
+ prompt:'Praktikkan di mesin: FLUSH → pasang portafilter → letakkan shot glass di scale → TARE → tekan tombol ekstraksi (mesin berhenti otomatis). Lalu nilai: apakah Time dan Yield sudah sesuai SOP?',
+ hint:'Ikuti tanda panah kuning di mesin. Setelah mesin berhenti, perhatikan angka Time dan Yield lalu bandingkan dengan standar SOP.',
+ ex:'Pastikan scale di-TARE hingga 0.0 g, nyalakan timer bersamaan dengan ekstraksi, dan hentikan pada rentang 22–28 detik dengan yield 58–62 gram.'},
+{id:7,stage:'Tahap 4 • Verifikasi Karakter Rasa',lv:'Menengah',t:'eq',w:60,tm:25,fill:60,hl:'m',
+ story:'Ekstraksi menghasilkan 25 detik dan yield 60.0 g. Sebelum disajikan, kenali 4 indikator rasa espresso yang baik sesuai standar Point Coffee.',
+ prompt:'Atur keempat indikator karakter rasa espresso standar Point Coffee:',
+ hint:'Ingat karakter espresso yang seimbang: tidak ada rasa yang terlalu menonjol atau mengganggu di mulut.',
+ b:[{l:'Karakter Pahit (Bitterness)',o:['Pahit Getir / Gosong Menusuk','Dominan Pahit Khas Kopi (Bukan Pahit Getir / Gosong)'],c:1},{l:'Tingkat Keasaman (Acidity)',o:['High Acidity (Asam Tajam Dominan)','Low to Medium Acidity (Ada Rasa Asam, Tidak Dominan)'],c:1},{l:'Kekentalan (Body)',o:['Terlalu Encer Seperti Air','Body Pas (Tidak Terlalu Kental / Tidak Terlalu Encer)'],c:1},{l:'Kesan Akhir (Aftertaste)',o:['Sepat & Pahit Mengganggu di Lidah','Pleasant Aftertaste (Nyaman di Mulut)'],c:1}],
+ ex:'Empat indikator kualitas rasa: dominan pahit khas kopi (bukan getir/gosong), low to medium acidity, body pas, dan pleasant aftertaste.'},
+{id:8,stage:'Tahap 4 • Reset & Wipe 2 Pasca-Ekstraksi',lv:'Mudah',t:'seq',w:60,tm:25,fill:60,hl:'m',
+ story:'Espresso selesai dan dicek. Sebagai penutup, bersihkan grouphead dan portafilter agar siap untuk pesanan berikutnya.',
+ prompt:'Susun urutan 4 langkah penutup hingga portafilter siap dipakai lagi:',
+ hint:'Pikirkan alur membereskan peralatan: sisa kopi harus dibuang dan dibersihkan sebelum alat dikembalikan ke posisi siap pakai.',
+ pool:['Bersihkan Portafilter dengan Kain Lap Optik Orange (Wipe 2)','Lepas Portafilter & Tekan Tombol Flush','Pasang Kembali Portafilter ke Grouphead','Buang Ampas Kopi (Knocking) di Knock Box'],a:[1,3,0,2],
+ ex:'Urutan penutup: (1) lepas portafilter & tekan Flush, (2) buang ampas (Knocking) di knock box, (3) bersihkan dengan kain lap optik orange (Wipe 2), (4) pasang kembali ke grouphead.'}];
+
+const S={i:0,pts:0,st:0,att:1,rt:0,hint:false,done:false,log:[],bonus:0,bd:[0,0,0],nm:'',nk:''};
+let CL=()=>{},ACT=null;
+const A=()=>$('#arena');
+
+const ARW={aG2:[96,128,90,152,126,'Tekan AUTO 18g'],aG1:[96,148,90,152,146,'Tekan 1 DETIK'],aFlush:[188,73,0,188,36,'Tekan FLUSH'],aExt:[292,73,0,292,36,'Tekan EKSTRAKSI'],pf:[395,186,0,395,150,'Klik portafilter'],aCups:[212,192,-90,182,176,'Taruh shot glass'],aTare:[290,208,90,306,186,'Tekan TARE']};
+function scene(o){
+ if('w' in o){$('#sct').textContent=o.w.toFixed(1)+' g';$('#rw').textContent=o.w.toFixed(1)+' g'}
+ if('t' in o)$('#rt').textContent=$('#mlcd').textContent=o.t.toFixed(1)+' s';
+ if('st' in o)$('#rp').textContent=o.st;
+ if('gw' in o)$('#gsc').textContent=o.gw.toFixed(1)+' g';
+ if('pile' in o){const e=$('#pile');e.setAttribute('ry',o.pile*9);e.setAttribute('rx',6+o.pile*12)}
+ if('grind' in o)$('#scn').classList.toggle('run',o.grind);
+ if('drop' in o)$('#scn').classList.toggle('drop',o.drop);
+ if('flow' in o)$('#str').style.display=o.flow?'block':'none';
+ if('col' in o){$('#str').setAttribute('stroke',o.col);$('#f1').setAttribute('fill',o.col);$('#f2').setAttribute('fill',o.col)}
+ if('fill' in o){const h=Math.min(20,o.fill/2*.66);['f1','f2'].forEach(k=>{const r=$('#'+k);r.setAttribute('height',h);r.setAttribute('y',202-h)});['s1','s2'].forEach(k=>$('#'+k).setAttribute('y2',198-h))}
+ if('pf' in o){const p=$('#pf');p.style.display=o.pf?'block':'none';p.setAttribute('transform',o.pf==2?'translate(382 194) scale(.68)':'translate(240 134)')}
+ if('cups' in o)$('#cups').style.display=o.cups?'block':'none';
+ if('hl' in o){$('#grinder').classList.toggle('hl',o.hl=='g');$('#machine').classList.toggle('hl',o.hl=='m')}
+ if('nx' in o){document.querySelectorAll('.nx').forEach(e=>e.classList.remove('nx'));const a=ARW[o.nx],G=$('#arw');if(a)$('#'+o.nx).classList.add('nx');G.style.display=a?'block':'none';
+  if(a){$('#arwg').setAttribute('transform',`translate(${a[0]} ${a[1]}) rotate(${a[2]})`);const w=a[5].length*5.4+18,T=$('#arwt'),r=$('#arwr');T.textContent=a[5];T.setAttribute('x',a[3]);T.setAttribute('y',a[4]+3.5);r.setAttribute('x',a[3]-w/2);r.setAttribute('y',a[4]-9);r.setAttribute('width',w)}}
+}
+
+function hud(){
+ const p=Math.round(S.log.length/M.length*100);
+ $('#hp').textContent=S.pts;$('#hs').textContent=S.st;$('#hpc').textContent=p+'%';$('#hf').style.width=p+'%';$('#hl').textContent='Misi '+Math.min(S.i+1,M.length)+' / '+M.length;
+ [30,60,100].forEach((q,n)=>{if(p>=q&&!S.bd[n]){S.bd[n]=1;$('#b'+n).classList.add('on');snd.ok()}})
+}
+
+function render(retry){
+ CL();ACT=null;const m=M[S.i];S.done=false;S.bonus=0;
+ if(retry){S.att++;S.rt++}else{S.att=1;S.hint=false}
+ $('#stg').textContent=m.stage;$('#lv').textContent='Level '+m.lv;$('#at').textContent='Percobaan ke-'+S.att;
+ $('#sty').textContent=m.story;$('#pr').textContent=m.id+'. '+m.prompt;$('#hint').textContent='Hint SOP: '+m.hint;
+ $('#hint').classList.toggle('hidden',!S.hint);$('#bh').disabled=S.hint;$('#fb').classList.add('hidden');
+ $('#br').classList.add('hidden');$('#bn').classList.add('hidden');$('#bv').classList.remove('hidden');
+ $('#bn').textContent=S.i==M.length-1?'Lihat rekap kelulusan':'Lanjut ke misi berikutnya';
+ scene({w:m.w,t:m.tm||0,st:'SIAP',drop:false,grind:false,gw:0,pile:0,flow:false,fill:m.fill||0,col:'#3b1d0e',hl:m.hl,pf:m.pf??1,cups:m.cups??1,nx:''});['aG1','aG2','aTare','aCups','fw'].forEach(i=>$('#'+i).style.display='none');$('#aExtT').textContent='▶';
+ ({seq:mSeq,dose:mDose,dos:mDos,hot:mHot,ext:mExt,eq:mEq})[m.t](m,A());
+ hud();$('#game').scrollIntoView({behavior:'smooth'});
+}
+
+function mSeq(m,el){
+ const pick=el.pick=[];el.innerHTML='<div class="pool"></div><div class="slots"></div><p class="story">Seret kartu ke slot, atau cukup ketuk kartu. Ketuk slot terisi untuk melepasnya.</p>';
+ const pl=el.children[0],sl=el.children[1];
+ const draw=()=>{pl.innerHTML=m.pool.map((t,i)=>`<button class="tok" draggable="true" data-i="${i}" ${pick.includes(i)?'disabled':''}>${t}</button>`).join('');
+  sl.innerHTML=[0,1,2,3].map(n=>pick[n]!==undefined?`<div class="slot f" data-n="${n}"><b>${n+1}.</b> ${m.pool[pick[n]]}</div>`:`<div class="slot" data-n="${n}">${n+1}. Slot kosong</div>`).join('')};
+ el.onclick=e=>{if(S.done)return;const t=e.target.closest('.tok,.slot.f');if(!t||t.disabled)return;if(t.dataset.i!==undefined){if(pick.length<4)pick.push(+t.dataset.i)}else pick.splice(+t.dataset.n,1);snd.tap();draw()};
+ el.ondragstart=e=>{const t=e.target.closest('.tok');if(t&&!t.disabled&&!S.done)e.dataTransfer.setData('text/plain',t.dataset.i)};
+ el.ondragover=e=>{if(e.target.closest('.slot'))e.preventDefault()};
+ el.ondrop=e=>{const sp=e.target.closest('.slot');if(!sp||S.done)return;e.preventDefault();const i=parseInt(e.dataTransfer.getData('text/plain'));if(isNaN(i)||pick.includes(i)||pick.length>=4)return;pick.splice(Math.min(+sp.dataset.n,pick.length),0,i);snd.tap();draw()};
+ draw()}
+
+function mDose(m,el){
+ const d=el.d={w:0,auto:false,adds:0,bap:0};let busy=false,iv;
+ el.innerHTML='<p class="story" id="dm">Tombol di grinder: <b>AUTO 18g</b> (dosis penuh) dan <b>1 DETIK</b> (tambahan, +0,7 g tiap tekan).</p><div class="row2"><button class="btn o big" id="bp" disabled>🗑️ Buang ke Wadah BAP −0,1 g</button></div><p>Wadah BAP: <b id="bv2">0.0</b> g · <b id="ph"></b></p>';
+ ['aG1','aG2'].forEach(i=>$('#'+i).style.display='');
+ const msg=t=>{$('#dm').textContent=t};
+ const up=()=>{const g=d.w/10,ph=!d.auto?0:d.w<178?1:d.w>182?2:3;scene({w:g,gw:g,pile:d.w/200});$('#bv2').textContent=(d.bap/10).toFixed(1);
+  $('#ph').textContent=['Langkah 1: tekan AUTO 18g','Langkah 2: kurang, tambah dengan 1 DETIK','Langkah 3: di atas toleransi, buang ke BAP','Takaran masuk toleransi (17.8–18.2 g). Tekan Verifikasi'][ph];
+  scene({nx:busy?'':['aG2','aG1','',''][ph]});$('#bp').disabled=!d.auto||d.w<=178||S.done;$('#bp').classList.toggle('nx',ph==2&&!S.done&&!busy)};
+ const run=(to,dur,done)=>{busy=true;const a=d.w,t0=performance.now();scene({drop:true,grind:true,nx:''});snd.t(120,dur/1000,'sawtooth',.025);
+  iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/dur);d.w=Math.round(a+(to-a)*k);scene({w:d.w/10,gw:d.w/10,pile:d.w/200});
+   if(k>=1){clearInterval(iv);scene({drop:false,grind:false});busy=false;done();up()}},50)};
+ CL=()=>clearInterval(iv);
+ ACT=a=>{if(S.done||busy)return;
+  if(a=='g2'){if(d.auto){msg('AUTO 18g sudah dipakai. Gunakan 1 DETIK untuk menambah.');snd.err();return}
+   d.auto=true;msg('Grinder bekerja…');run(177,1800,()=>msg('Hanya keluar 17.7 g, kurang dari 18 g (mesin error)! Satu-satunya pilihan: tambah dengan tombol 1 DETIK (+0,7 g per tekan).'))}
+  else if(a=='g1'){if(!d.auto){msg('Tekan AUTO 18g dulu.');snd.err();return}if(d.w>=178){msg('Gramasi sudah tidak kurang lagi. Jangan menambah.');snd.err();return}
+   d.adds++;msg('Grinder 1 detik…');run(d.w+7,1000,()=>msg(d.w>182?`Sekarang ${(d.w/10).toFixed(1)} g, di atas toleransi SOP. Buang kelebihan ke Wadah BAP per 0,1 g.`:`Sekarang ${(d.w/10).toFixed(1)} g. Masih kurang, tekan 1 DETIK lagi.`))}};
+ $('#bp').onclick=()=>{if(S.done||busy||d.w<=178)return;d.w--;d.bap++;snd.tap();msg(d.w>182?'Masih di atas toleransi, buang lagi per 0,1 g.':'Takaran sudah masuk toleransi. Tekan Verifikasi.');up()};up()}
+
+function mDos(m,el){
+ const d=el.d={};el.innerHTML=m.items.map((it,i)=>`<div class="dd"><p>${it.t}</p><div><button class="btn o sm" data-i="${i}" data-v="b">✅ Sesuai SOP</button><button class="btn o sm" data-i="${i}" data-v="d">⛔ Dilarang</button></div></div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b||S.done)return;d[b.dataset.i]=b.dataset.v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));snd.tap()}}
+
+function mHot(m,el){
+ const d=el.d={sel:new Set()};
+ const P=el.P={pa:'Permukaan atas bubuk kopi',ri:'Bibir atas portafilter',ea:'Telinga kanan & kiri',sp:'Corong spout',x1:'Gagang portafilter',x2:'Dinding luar basket'};el.OK=['ri','ea','sp'];
+ el.innerHTML=`<p>Ketuk bagian bertanda angka <b>1–6</b> pada gambar atau daftar. Pilih <b>tepat 3</b> titik wajib Langkah 7. Dipilih: <b id="hc">0</b>/3 <span id="hm" style="color:var(--red)"></span></p>
+ <svg class="pf" viewBox="0 0 320 190" role="img" aria-label="Portafilter espresso">
+ <defs><linearGradient id="ch" x1="0" x2="1"><stop offset="0" stop-color="#8d8d8d"/><stop offset=".3" stop-color="#f4f4f4"/><stop offset=".65" stop-color="#bcbcbc"/><stop offset="1" stop-color="#777"/></linearGradient><linearGradient id="wd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a87444"/><stop offset="1" stop-color="#4f2f18"/></linearGradient></defs>
+ <ellipse cx="170" cy="182" rx="120" ry="5" fill="#35200f" opacity=".2"/>
+ <path data-k="x1" d="M198 88 L242 85 C274 84 300 90 308 99 C312 105 308 112 300 113 C274 115 238 110 198 106 Z" fill="url(#wd)"/>
+ <rect data-k="x1" x="172" y="84" width="32" height="26" rx="6" fill="url(#ch)"/>
+ <path data-k="sp" d="M92 144h20l-4 24H96z" fill="url(#ch)"/><path data-k="sp" d="M128 144h20l-4 24h-12z" fill="url(#ch)"/>
+ <path data-k="x2" d="M58 72L76 138Q120 154 164 138L182 72Z" fill="url(#ch)"/><path d="M88 82L97 130" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round" pointer-events="none"/>
+ <rect data-k="ea" x="38" y="66" width="24" height="12" rx="4" fill="url(#ch)"/><rect data-k="ea" x="178" y="66" width="24" height="12" rx="4" fill="url(#ch)"/>
+ <ellipse data-k="ri" cx="120" cy="70" rx="64" ry="17" fill="url(#ch)"/><ellipse data-k="pa" cx="120" cy="70" rx="52" ry="12" fill="#4a2a14"/><ellipse cx="120" cy="69" rx="38" ry="7" fill="#6b4226" pointer-events="none"/>
+ <g pointer-events="none" font-weight="700" font-size="11" text-anchor="middle" stroke="#35200f" stroke-width="2"><g fill="#ffd36b"><circle cx="120" cy="70" r="9"/><circle cx="120" cy="43" r="9"/><circle cx="22" cy="72" r="9"/><circle cx="216" cy="72" r="9"/><circle cx="120" cy="178" r="9"/><circle cx="270" cy="70" r="9"/><circle cx="120" cy="116" r="9"/></g>
+ <g fill="#35200f" stroke="none"><text x="120" y="74">1</text><text x="120" y="47">2</text><text x="22" y="76">3</text><text x="216" y="76">3</text><text x="120" y="182">4</text><text x="270" y="74">5</text><text x="120" y="120">6</text></g></g></svg>
+ <div class="chips">${Object.keys(P).map((k,i)=>`<button class="opt" data-k="${k}">${i+1}. ${P[k]}</button>`).join('')}</div>`;
+ const sync=()=>{el.querySelectorAll('[data-k]').forEach(n=>n.classList.toggle(n.tagName=='BUTTON'?'on':'sel',d.sel.has(n.dataset.k)));$('#hc').textContent=d.sel.size};
+ el.onclick=e=>{if(S.done)return;const n=e.target.closest('[data-k]');if(!n)return;const k=n.dataset.k;$('#hm').textContent='';
+  if(d.sel.has(k))d.sel.delete(k);else if(d.sel.size>=3){$('#hm').textContent='Maksimal 3. Lepas satu pilihan dulu.';snd.err();return}else d.sel.add(k);snd.tap();sync()}}
+
+function mExt(m,el){
+ const T=Math.round((24+Math.random()*2.6)*10)/10,Y=Math.round((59+Math.random()*2)*10)/10,d=el.d={step:0,tared:false,run:false,stop:false,t:0,y:0,ans:null,T,Y,rate:Y/(T-1.5)};let h,t0,ft;
+ const stp=['Flush grouphead (tombol 💧 di mesin)','Pasang portafilter ke grouphead (klik portafilter)','Letakkan shot glass di atas timbangan digital','Tekan TARE di timbangan hingga 0.0 g','Tekan tombol ekstraksi, mesin berhenti otomatis','Periksa Time & Yield, lalu jawab pertanyaan di bawah'];
+ const NX=['aFlush','pf','aCups','aTare','aExt'],ST=['FLUSH','PASANG','GELAS','TARE','SIAP','CEK HASIL','SELESAI'];
+ el.innerHTML='<ol class="stp"></ol><p id="em" class="story">Semua langkah dikerjakan langsung pada mesin espresso di atas. Ikuti tanda panah kuning.</p><div id="qz"></div>';
+ const draw=()=>{el.querySelector('ol').innerHTML=stp.map((x,i)=>`<li class="${i<d.step?'dn':i==d.step?'cu':''}">${i<d.step?'✓ ':i==d.step?'👉 ':''}${x}</li>`).join('');scene({nx:d.run?'':(NX[d.step]||''),st:d.run?'EXTRACT':ST[d.step]})};
+ const col=y=>y<8?'#2b1409':y<45?'#8a4a1b':y<62?'#c98a3c':'#e8c47a';
+ const end=()=>{clearInterval(h);d.run=false;d.stop=true;d.step=5;d.t=T;d.y=Y;scene({flow:false,t:T,w:(d.tared?0:42.5)+Y,fill:Y});
+  $('#aExtT').textContent='▶';$('#em').textContent=`Mesin berhenti otomatis. Hasil: Waktu ${T.toFixed(1)} dtk · Yield ${Y.toFixed(1)} g.`;
+  $('#qz').innerHTML='<p class="prompt">Apakah hasil ekstraksi ini sudah sesuai SOP?</p><div class="row2"><button class="opt" style="flex:1" data-v="ya">✅ Sudah sesuai SOP</button><button class="opt" style="flex:1" data-v="tidak">❌ Belum sesuai SOP</button></div>';snd.ok();draw()};
+ const tick=()=>{const t=Math.min(T,(performance.now()-t0)/1000*3),y=Math.max(0,d.rate*(t-1.5));scene({t:Math.round(t*10)/10,w:(d.tared?0:42.5)+y,flow:t>1.5,fill:y,col:col(y)});if(t>=T)end()};
+ CL=()=>{clearInterval(h);clearTimeout(ft)};
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b||S.done||!d.stop)return;d.ans=b.dataset.v;el.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));d.step=6;draw();snd.tap()};
+ ACT=a=>{if(S.done||d.stop||d.run)return;
+  if(a!=['flush','pf','cups','tare','ext'][d.step]){$('#em').textContent='Belum waktunya. Langkah sekarang: '+stp[d.step];snd.err();return}
+  $('#em').textContent='';snd.tap();
+  if(a=='flush'){$('#fw').style.display='block';clearTimeout(ft);ft=setTimeout(()=>$('#fw').style.display='none',1500)}
+  else if(a=='pf'){scene({pf:1});$('#aCups').style.display=''}
+  else if(a=='cups'){scene({cups:1,w:42.5,fill:0});$('#aCups').style.display='none';$('#aTare').style.display=''}
+  else if(a=='tare'){d.tared=true;scene({w:0});snd.ok()}
+  else{d.run=true;t0=performance.now();$('#aExtT').textContent='■';h=setInterval(tick,100)}
+  if(a!='ext')d.step++;draw()};
+ draw()}
+
+function mEq(m,el){
+ const d=el.d={};el.innerHTML=m.b.map((b,i)=>`<fieldset><legend>${b.l}</legend>${b.o.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</fieldset>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b||S.done)return;d[b.dataset.i]=+b.dataset.j;[...b.parentNode.querySelectorAll('.opt')].forEach(x=>x.classList.toggle('on',x===b));snd.tap()}}
+
+function verify(){
+ const m=M[S.i],el=A(),d=el.d;let ok=false,sum='',valid=true;
+ if(m.t=='seq'){if(el.pick.length<4)valid=false;else{ok=el.pick.every((x,n)=>x==m.a[n]);sum=el.pick.map(x=>m.pool[x]).join(' → ')}}
+ else if(m.t=='dose'){ok=d.auto&&d.w>=178&&d.w<=182&&d.bap>0;sum=`AUTO 18g: ${d.auto?'Ya (17.7 g)':'Belum'} | Tambah 1 DETIK: ${d.adds}x | BAP ${(d.bap/10).toFixed(1)} g | Berat akhir ${(d.w/10).toFixed(1)} g`}
+ else if(m.t=='dos'){if(Object.keys(d).length<4)valid=false;else{ok=m.items.every((it,i)=>d[i]==it.c);sum=m.items.map((it,i)=>it.t+': '+(d[i]=='b'?'SESUAI':'DILARANG')).join(' | ')}}
+ else if(m.t=='hot'){if(d.sel.size!=3)valid=false;else{ok=el.OK.every(k=>d.sel.has(k));sum='Titik dipilih: '+[...d.sel].map(k=>el.P[k]).join(', ')}}
+ else if(m.t=='ext'){if(!d.stop||!d.ans)valid=false;else{ok=d.tared&&d.ans=='ya';sum=`TARE: ${d.tared?'Ya':'Tidak'}, Time: ${d.T.toFixed(1)} dtk, Yield: ${d.Y.toFixed(1)} g, Penilaian: ${d.ans=='ya'?'Sesuai SOP':'Belum sesuai SOP'}`}}
+ else if(m.t=='eq'){if(Object.keys(d).length<4)valid=false;else{ok=m.b.every((b,i)=>d[i]==b.c);sum=m.b.map((b,i)=>b.l+': '+b.o[d[i]]).join(' | ')}}
+ const fb=$('#fb');
+ if(!valid){snd.err();fb.className='fb bad';$('#fh').textContent='Belum lengkap';$('#fp').textContent='Selesaikan dulu semua interaksi di bar sebelum verifikasi.';return}
+ const mark=(q,o,tx)=>[...el.querySelectorAll(q)].forEach((n,i)=>{n.classList.add(o[i]?'right':'wrong');if(tx)n.insertAdjacentText('beforeend',o[i]?'  ✓':'  ✗')});
+ if(m.t=='seq')mark('.slot.f',el.pick.map((x,n)=>x==m.a[n]),1);
+ if(m.t=='dos')mark('.dd',m.items.map((it,i)=>d[i]==it.c));
+ if(m.t=='eq')mark('fieldset',m.b.map((b,i)=>d[i]==b.c));
+ if(m.t=='hot')el.querySelectorAll('[data-k]').forEach(n=>{const k=n.dataset.k,c=el.OK.includes(k),x=d.sel.has(k)&&!c;n.classList.remove('sel','on');if(n.tagName=='BUTTON'){n.classList.toggle('right',c);n.classList.toggle('wrong',x)}else{n.classList.toggle('ok',c);n.classList.toggle('bad',x)}});
+ S.done=true;$('#bh').disabled=true;$('#bv').classList.add('hidden');
+ if(ok){S.st++;const dl=100+(S.st>=2?(S.st-1)*15:0)+S.bonus;S.pts+=dl;snd.ok();fb.className='fb';
+  $('#fh').textContent=`Lulus Misi ${m.id}! +${dl} poin`+(S.bonus?' · PERFECT SHOT ⭐ (+50)':'');$('#fp').textContent=m.ex;
+  S.log.push({id:m.id,p:m.prompt,at:S.att,sum,ex:m.ex});$('#bn').classList.remove('hidden')}
+ else{S.st=0;S.pts=Math.max(0,S.pts-25);snd.err();fb.className='fb bad';$('#fh').textContent='Belum sesuai SOP (−25 poin). Wajib ulangi sampai benar!';$('#fp').textContent=m.ex;$('#br').classList.remove('hidden')}
+ hud()}
+
+function debrief(){
+ $('#game').classList.add('hidden');$('#deb').classList.remove('hidden');
+ $('#on').textContent=S.nm;$('#ok').textContent=S.nk;$('#op').textContent=S.pts;$('#ol').textContent=M.length+'/'+M.length+' (100%)';
+ $('#ore').textContent=`Selamat, ${S.nm}! Semua 8 tahap mandatory espresso Point Coffee tuntas 100% (koreksi: ${S.rt}x). Jaga presisi dosis 18,0 gr (±0,2 gr), cleaning 3 titik portafilter, ekstraksi 22–28 dtk / 58–62 gr, dan Wipe 2 setiap selesai ekstraksi.`;
+ $('#orv').innerHTML='';S.log.forEach(l=>{const r=document.createElement('div');r.className='rev';r.innerHTML=`<b>Misi ${l.id}</b> · percobaan ke-${l.at}<br>${l.sum}`;$('#orv').appendChild(r)});
+ window.scrollTo({top:0,behavior:'smooth'})}
+
+function reset(){CL();Object.assign(S,{i:0,pts:0,st:0,att:1,rt:0,hint:false,log:[],bonus:0,bd:[0,0,0]});[0,1,2].forEach(n=>$('#b'+n).classList.remove('on'))}
+
+$('#snd').onclick=()=>{snd.on=!snd.on;snd.on?snd.start():snd.stop();$('#snd').textContent=snd.on?'🎵 Lo-fi ON':'🔇 Lo-fi OFF'};
+$('#go').onclick=()=>{
+ const n=$('#nm').value.trim(),k=$('#nk').value.trim(),nv=/^[A-Za-zÀ-ÿ\s'.-]+$/.test(n)&&/[A-Za-zÀ-ÿ]/.test(n),kv=/^\d{10,}$/.test(k);
+ $('#nm').classList.toggle('bad',!nv);$('#nk').classList.toggle('bad',!kv);const g=$('#ga');
+ if(!nv||!kv){g.textContent=[!nv&&'Nama wajib huruf saja dan tidak boleh kosong.',!kv&&'NIK wajib angka saja, minimal 10 digit.'].filter(Boolean).join(' ');g.classList.remove('hidden');snd.err();return}
+ S.nm=n;S.nk=k;reset();g.classList.add('hidden');$('#gate').classList.add('hidden');$('#hud').hidden=false;$('#game').classList.remove('hidden');snd.start();snd.tap();render(false)};
+$('#bh').onclick=()=>{if(S.done||S.hint)return;S.hint=true;S.pts=Math.max(0,S.pts-10);$('#hint').classList.remove('hidden');$('#bh').disabled=true;snd.tap();hud()};
+$('#bv').onclick=verify;$('#br').onclick=()=>{snd.tap();render(true)};
+$('#bn').onclick=()=>{snd.tap();if(S.i<M.length-1){S.i++;render(false)}else debrief()};
+$('#scn').addEventListener('click',e=>{const k=e.target.closest('[data-a]');if(k&&ACT)ACT(k.dataset.a)});
+$('#rs').onclick=()=>{reset();$('#deb').classList.add('hidden');$('#game').classList.remove('hidden');render(false)};
+</script></body></html>
